@@ -1,0 +1,88 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC-MSCKF • Kameraya ne kadar güvenmeli?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#172e36;font:17px/1.65 system-ui}main,header{max-width:1100px;margin:auto;padding:22px 30px}header,nav,label,.flex{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #bccac7}nav{justify-content:start;gap:22px;padding-bottom:24px}a,small,output{color:#006559;font-weight:650}a{text-underline-offset:4px}nav,small,header{font:600 14px/1.5 monospace}h1,h2,h3{letter-spacing:-.04em;line-height:1.1;margin:12px 0 22px}h1{font:normal clamp(42px,6.3vw,80px)/1.04 Georgia;letter-spacing:-.05em}h2{font-size:clamp(26px,4vw,38px)}p{max-width:79ch}section{padding:40px 0;border-bottom:1px solid #b5c8c4}article{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);gap:30px;align-items:center;background:#112f39;color:white;padding:clamp(16px,3vw,32px);border-radius:16px;margin:24px 0}article output,article small{color:#84edd1}article b{color:#ffb57e}svg{display:block;width:100%}input[type=range]{width:100%;margin:8px 0 20px;accent-color:#4ddcb7}button,select{font:inherit;max-width:100%;padding:9px 12px;border:1px solid #8fb6ae;border-radius:7px;background:white;color:#133640;cursor:pointer}button:hover,button[aria-pressed=true]{background:#bbf3e0}details{background:white;border-bottom:1px solid #d3dedb;padding:15px 20px}summary{cursor:pointer;font-weight:650}aside{background:#f8e5d6;border-left:4px solid #d36d34;padding:16px 20px;margin:20px 0}code,.formula{background:#e4efea;overflow-wrap:anywhere;font:16px/1.7 monospace}.formula{padding:14px}table{border-collapse:collapse;width:100%;margin:20px 0;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #d2dad6;text-align:right;padding:10px 5px}th:first-child,td:first-child{text-align:left}td.win{background:#b6efdb;font-weight:700}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cards div{background:#e3eeea;padding:16px;border-top:3px solid #23746b}.cards strong{display:block;font-size:22px}.muted{color:#4c6369;font-size:15px}.line{height:12px;background:#dae1dd;margin:6px 0 14px}.line div{height:100%;background:#087768}footer{padding:26px 0}article h3{font-size:26px}img{display:block;max-width:100%;margin:14px auto}button:focus-visible,summary:focus-visible{outline:3px solid #d87538} @media(max-width:740px){article,.cards{grid-template-columns:1fr;gap:12px}main,header{padding:16px}nav{gap:10px}section{padding:28px 0}body{font-size:16px}th,td{padding:8px 2px;font-size:13px}details{padding:12px}header{font-size:13px}}
+article label{justify-content:start}input[type=checkbox]{width:19px;height:19px;accent-color:#84edd1}article .line{background:#33535c}article .line div{background:#84edd1}article output{font-variant-numeric:tabular-nums}article button{font-size:15px}.tag{color:#a44410}h1{max-width:920px}footer{overflow-wrap:anywhere}
+</style><body><header><span>UÇUŞ DEFTERİ &nbsp; / &nbsp; 05</span><a href="https://doi.org/10.21203/rs.3.rs-10806954/v1">Özgün makale ↗</a></header>
+<main><section><small>LC-MSCKF &nbsp; / &nbsp; D. R. KHUDHER &nbsp; · &nbsp; 2026 &nbsp; · &nbsp; ÖN BASKI</small>
+<h1>Kameraya ne kadar güvenmeli?</h1>
+<p>İHA hangarda dönerken görüntü bulanıklaşıyor. Kamera bir hareket bildiriyor, IMU’dan gelen öngörü başka bir hareket bekliyor. Hangi bilgiye daha çok ağırlık verirsin?</p>
+<nav><a href="#lab">01 Filtreyi dene</a><a href="#net">02 Ağı çöz</a><a href="#test">03 Veriyi incele</a><a href="#exam">04 Kendini sına</a></nav>
+<div class="cards"><div><strong>Önce öngör</strong>Sekiz kalite göstergesi → ağın önerdiği ölçüm kovaryansı.</div><div><strong>Sonra denetle</strong>Gözlem beklenenden çok saparsa kovaryansı artır.</div><div><strong>Bir kez güncelle</strong>Kalman kazancını son kovaryansla hesapla ve durumu düzelt.</div></div>
+</section><section id="lab"><small>01 &nbsp; / &nbsp; DENKLEMLER 16–28</small><h2>Aynı ölçüm, dört farklı karar</h2>
+<p>İlk denemede “Gizli uyumsuzluk” seç. Görüntü iyi görünse bile artık büyükse geri beslemenin etkisi ne olur? İki kutuyu sırayla kapatarak dört yöntemi karşılaştır.</p>
+<article><div><small id="mode"></small><svg id="plot" role="img" aria-label="Dört yöntemin aynı artık için uyguladığı düzeltme" viewBox="0 0 400 218"></svg>
+<div class="flex"><small>Durum düzeltmesi · piksel</small><b id="correction"></b></div>
+<p id="why" aria-live="polite"></p><div class="flex"><button id="clear">Net görüntü</button><button id="blurred">Bulanıklık</button><button id="hiddenCase">Gizli uyumsuzluk</button></div></div>
+<div><label><input type="checkbox" id="learn" checked>Öğrenilmiş ölçek</label><label><input type="checkbox" id="innov" checked>Yenilik geri beslemesi</label><hr>
+<label for="alpha">Ağ önerisi αᴸ <output id="av"></output></label><input type="range" id="alpha" min=".1" max="10" step=".1" value=".6">
+<label for="r">Artık r <output id="rv"></output></label><input type="range" id="r" min="0" max="4" step=".05" value="2">
+<label for="prior">Önsel varyans P <output id="pp"></output></label><input type="range" id="prior" min=".05" max="2" step=".05" value=".25">
+<small id="vals"></small></div></article>
+<p class="muted">Tek boyutlu öğretim modeli. H = 1, d = 1, R₀ = (0,5 px)². Sürgü ağın çıkışını temsil ediyor. Örnekler elle seçildi. Gerçek MSCKF çok boyutlu sıkıştırılmış görsel kısıtlar kullanır.</p>
+<details open><summary>Hesabı adım adım izle</summary><div id="calc" class="formula"></div>
+<p>Artık r, gözlemden beklenen ölçümün çıkarılmasıyla bulunur. S, bu fark için beklenen varyanstır. Aynı fark, S küçükken daha şaşırtıcıdır. NIS bu şaşkınlığı karesel olarak ölçer. Çok boyutta η = rᵀS⁻¹r / d olur.</p>
+<p>c en az 1’dir. Öğrenilmiş ölçek 1’den küçük olabilir. Dolayısıyla ağ güveni artırabilirken geri besleme ancak korur veya azaltır. Son ölçek 10’a ulaşmışsa c artsa bile sonuç değişmez.</p></details>
+<details><summary>MSCKF hangi bilgiyi sıkıştırıyor?</summary><p>Filtre IMU ile konum, hız, yönelim ve sensör sapmalarını ileri taşır. Geçmiş kamera pozlarını durum içinde saklar. Aynı sahne noktasını farklı karelerde izleyerek pozlar arasında geometrik kısıt kurar.</p><p>Doğrusallaştırılmış artıkta hem durum hatası hem sahne noktasının konum hatası vardır. AᵀHf = 0 koşulunu sağlayan bir izdüşüm, nokta hatası terimini kaldırır. Kısıtlar bir araya getirilir ve sıkıştırılır. LC-MSCKF bu aşamadan sonra kabul edilen ölçümün R matrisini ölçekler.</p></details>
+<aside>η &gt; 1 olduğunda ölçüm otomatik olarak atılmaz. Bir, varsayılan modelin beklenen normalize NIS değeridir. Standart aykırı değer elemesi daha önce yapılır.</aside></section>
+<section id="net"><small>02 &nbsp; / &nbsp; TABLO 2 VE DENKLEMLER 29–33</small><h2>Ağ doğru konumu görmeden ne öğreniyor?</h2>
+<p>Bir güncelleme için tek sayı üretir. Bu sayı nominal görsel ölçüm kovaryansını çarpar. <a href="https://muhammetarbag.github.io/bayesian-gru-rehberi/">Bayesçi GRU</a> çalışmasında öğrendiğimiz konum düzeltmesinden temel fark bu. Burada durum düzeltmesini Kalman filtresi hesaplıyor.</p>
+<div class="cards"><div><strong>İzler · 4</strong>Geçerli iz oranı, dolu ızgara hücresi oranı, medyan iz yaşı, medyan ileri-geri KLT hatası.</div><div><strong>Görüntü · 2</strong>Laplasyen varyansının negatif logaritması ve gri tonların standart sapması.</div><div><strong>IMU · 2</strong>Jiroskop normu ve kısa pencerede özgül kuvvet değişiminin RMS değeri.</div></div>
+<p>Girdiler eğitim ortalaması ve standart sapmasıyla standartlaştırılıyor. İki ReLU katmanı ve tek skaler çıkış var. Sigmoid bu çıkışı 0,1 ile 10 arasına taşıyor.</p>
+<div class="formula">8 → 64 → 32 → 1 &nbsp; · &nbsp; (8+1)×64 + (64+1)×32 + (32+1)×1 = 2.689 parametre</div>
+<h3>Varyansı sonsuza götürmek neden işe yaramaz?</h3>
+<p>Tek boyutta negatif log-olabilirliğin iki terimini karşılaştır. Artık 1 piksel. S’yi artırınca karesel ceza düşer ama logaritma büyür. En küçük toplamı bulmaya çalış.</p>
+<article><div><small>½ log S</small><div class="line"><div id="logbar"></div></div><small>½ r² / S</small><div class="line"><div id="quadbar"></div></div><span class="muted" style="color:white">Çubuklar terimlerin mutlak değerini gösterir.</span></div><div><label for="variance">S <output id="sv"></output></label><input type="range" min=".1" max="5" step=".1" value="2" id="variance"><output id="loss"></output><p id="hint"></p></div></article>
+<details><summary>Etiketler, kayıp ve eğitim ayarları</summary><p>Sabit kovaryansla çalışan OpenVINS her kabul edilen güncellemede q, r, H, P⁻, R₀ ve d kaydeder. Ağ yalnız q’yu alır. Diğer bilgiler kayıp hesabına girer. Poz etiketi gerekmez. Tek bir artık için gördüğün optimum, bütün bir uçuşun doğru varyansını vermez.</p><p>NLL’ye üç terim eklenir. Huber(η−1) tutarlılığı, ardışık ölçeklerin mutlak farkı düzgünlüğü, (log αᴸ)² nominal ölçeğe yakınlığı destekler. Ağırlıklar sırasıyla 0,01, 0,1 ve 0,001. Eğitimde geri beslemeden önceki η kullanılır.</p><p>Yaklaşık 45 bin eğitim ve 15 bin doğrulama güncellemesi. Adam, 0,001 öğrenme oranı, 64 örnek, en çok 100 dönem ve 20 dönem erken durdurma sabrı. En düşük doğrulama NLL’si ağ kaydını belirler. κ ayrıca NIS ile seçilir. Beş rastgele başlangıç kullanılır. Kapalı çevrimde artıkların dağılımı değişebilir.</p></details></section>
+<section id="test"><small>03 &nbsp; / &nbsp; TABLOLAR 5–8</small><h2>İki aşama nerede fark yaratıyor?</h2>
+<p>EuRoC’ta beş eğitim, iki doğrulama ve dört zor test dizisi var. TUM VI’nın altı odası ek eğitim olmadan sınanmış. Her yöntemde izleyici ve filtre ayarları ortak. Aşağıdaki sayılar metredir. Küçük değer daha iyi.</p>
+<div class="flex"><label>Dizi <select id="seq"></select></label><label>LC ile karşılaştır <select id="compare"><option>Fixed</option><option>Innov</option><option>Learned</option></select></label></div>
+<table><thead><tr><th>Yöntem</th><th>ATE RMSE (m)</th><th>Göreli hata</th></tr></thead><tbody id="results"></tbody></table><output id="diff" aria-live="polite"></output>
+<p class="muted">Çubuklar seçilen satırdaki en yüksek hataya göre ölçeklenir. Hesaplayıcı basılı değerleri kullanır. Yazar yuvarlanmamış EuRoC ortalamalarıyla sırasıyla %21,5, %12,8 ve %7,5 düşüş bildiriyor. Öğrenilmiş yöntemlerde ± beş ağın standart sapmasıdır.</p>
+<h3>Hata puanının yanında neye bakmalı?</h3>
+<table><thead><tr><th>EuRoC</th><th>Son η</th><th>Kapsam</th><th>Ret</th><th>Olay</th></tr></thead><tbody>
+<tr><td>Fixed</td><td>1,42</td><td>%81,3</td><td>%12,7</td><td>4</td></tr>
+<tr><td>Innov</td><td>1,13</td><td>%89,7</td><td>%11,3</td><td>3</td></tr>
+<tr><td>Learned</td><td>1,09</td><td>%91,2</td><td>%10,6</td><td>2 ± 1</td></tr>
+<tr><td>LC</td><td>1,03</td><td>%93,8</td><td>%9,8</td><td>2 ± 1</td></tr></tbody></table>
+<p>Olay sütunu başarısızlık olaylarını sayar. Başarısız koşuda yalnızca geçerli ilk bölüm ATE’ye giriyor. Erken duran bir yöntem rotanın en zor kısmını hiç puanlamayabilir. Ek olarak LC’nin 0,17 ms maliyeti kabul edilen güncelleme başınadır. Toplam kare süresi ortalama 28,8 ms’dir.</p>
+<aside>%93,8, NIS’in ilgili serbestlik derecesindeki merkezi %95 ki-kare aralığına düşme oranıdır. Aynı artık hem R’yi ayarlıyor hem değerlendirmeye giriyor. Bu oran İHA’nın gerçek konumunu veya yönünü kapsama olasılığı olarak okunamaz.</aside>
+<details><summary>On dizinin tamamında avantaj ne kadar?</summary><p>LC’nin ortalama ATE farkı Learned karşısında −1,13 cm, Innov karşısında −1,86 cm. Her ikisinde 10 dizinin 10’unda işaret aynı. İki taraflı eşleştirilmiş tam işaret testi ve Holm düzeltmesi ile p = 0,0039. Bu sonuç ölçülen diziler ve geçerli yörünge bölümleriyle sınırlı. Dış yöntemlerle genel bir sıralama vermiyor.</p></details>
+<h3>GPS’siz yön araştırmasına nasıl taşınır?</h3>
+<p>ATE hesabında yörüngeye düşey eksen dönüşü ve öteleme uygulanıyor. Sabit baş açısı hatasının bir kısmı hizalamayla kaybolabilir. Daha düşük ATE, mutlak kuzeyin daha iyi bilindiğini göstermez.</p>
+<p>Deney önerisi olarak başlangıç hizalamasını sabitle. Dört sürümde aynı zaman aralıklarının yatay yer değiştirmesinden hareket doğrultusunu hesapla. ±180° sınırını gözeterek referansla açı farkını ölç. Çok küçük yer değiştirmelerde doğrultu kararsızlaşacağından, hata ile birlikte yön bildirilen pencere oranını da ver. Başarısız koşuları ayrıca say.</p>
+<p class="muted">Makale tam yeniden üretim için ön işleme tanımları, yapılandırma, eğitim kayıtları, tohumlar ve analiz betiklerinin yazardan istenmesi gerektiğini belirtiyor. Buradaki etkileşimler yeni bir OpenVINS koşusu içermez.</p></section>
+<section id="exam"><small>04 &nbsp; / &nbsp; KISA SINAV</small><h2>Filtrenin kararını açıkla</h2><div id="questions"></div><output id="score"></output></section>
+<footer>Kaynak · Dhayaa R. Khudher (2026), <a href="https://doi.org/10.21203/rs.3.rs-10806954/v1">LC-MSCKF: Hybrid Learned and Innovation-Feedback Covariance Calibration for Visual-Inertial Odometry</a>. Research Square v1, ön baskı. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Türkçe öğretim uyarlaması. Etkileşimli örnekler ve araştırma önerisi rehbere eklenmiştir.</footer></main>
+<script>
+const $=id=>document.getElementById(id), v=id=>Number($(id).value), put=(id,t)=>$(id).textContent=t, f=(n,k=3)=>n.toFixed(k).replace('.',',')
+const names=['Fixed','Innov','Learned','LC']
+function run(){
+const p=v('prior'),r=v('r'),a=v('alpha'),m=2*Number($('learn').checked)+Number($('innov').checked)
+let lines=''
+names.forEach((name,i)=>{
+let l=i>=2?a:1,s=p+.25*l,n=r*r/s,c=i%2?Math.min(5,Math.sqrt(Math.max(1,n))):1,b=Math.min(10,c*l),k=p/(p+.25*b),x=k*r,y=28+47*i
+lines+=`<g transform="translate(0 ${y})" fill="${i===m?'#ffb57e':'#84edd1'}"><text y="6" font-size="17">${name}</text><rect x="84" y="-6" width="240" height="12" rx="6" fill="#34505a"/><rect x="84" y="-6" width="${60*x}" height="12" rx="6"/><text x="338" y="6" font-size="17">${f(x,2)}</text></g>`
+if(i!==m)return
+put('mode',name+'-MSCKF');put('av',f(a,1));put('pp',f(p,2)+' px²');put('rv',f(r,2)+' px');put('correction',f(x)+' px')
+put('vals','η önce '+f(n,2)+' → sonra '+f(r*r/(p+.25*b),2))
+put('why',i%2===0?'Geri besleme kapalı.':c===1?'η ≤ 1 olduğu için c = 1.':b===l?'Ölçek üst sınırda.': 'Geri besleme ölçeği '+f(l,2)+' değerinden '+f(b,2)+' değerine yükseltti.')
+$('calc').innerHTML=['αᴸ = '+f(l,2),'S = P + αᴸR₀ = '+f(s,4),'η = r² / S = '+f(n),i%2?'c = min(5, √max(1, η)) = '+f(c):'c = 1 (kapalı)','α = min(10, c × αᴸ) = '+f(b),'R = α × 0,25 = '+f(b*.25,4),'K = P / (P + R) = '+f(k),'δx = K × r = '+f(x)+' px'].join('<br>')
+})
+$('plot').innerHTML=lines+'<text fill="white" x="84" y="205">0</text><text fill="white" x="297" y="205">4 px</text>'
+}
+document.querySelectorAll('#lab input').forEach(el=>el.oninput=run)
+for(let [id,a,r] of [['clear',.6,.3],['blurred',4,2],['hiddenCase',.6,2]])$(id).onclick=()=>{$('alpha').value=a;$('r').value=r;$('prior').value=.25;run()}
+run()
+$('variance').oninput=()=>{let s=v('variance'),l=Math.log(s)/2,q=.5/s;put('sv',f(s,1));put('loss',f(l)+' + '+f(q)+' = '+f(l+q));put('hint',s===1?'Minimum! S = r².':s>1?'S’yi biraz azalt.':'S’yi biraz artır.');$('logbar').style.width=20*Math.abs(l)+'%';$('quadbar').style.width=20*q+'%'}
+$('variance').oninput()
+let data=[['EuRoC ortalama',260,234,221,204,12,9],['MH 04',241,218,206,189,11,8],['MH 05',318,289,271,252,14,11],['V1 03',195,176,168,155,9,7],['V2 03',287,254,238,221,13,10],['TUM VI ortalama',156,141,138,130,7,6],['Oda 1',152,138,135,127,7,5],['Oda 2',168,152,149,140,8,6],['Oda 3',145,131,128,121,6,5],['Oda 4',139,126,123,116,6,5],['Oda 5',158,143,140,132,7,6],['Oda 6',171,155,151,143,8,7]]
+$('seq').innerHTML=data.map(a=>'<option>'+a[0]+'</option>').join('')
+function report(){let a=data[$('seq').selectedIndex],j=$('compare').selectedIndex,t=a[j+1]
+$('results').innerHTML=names.map((name,i)=>`<tr><td>${name}</td><td>${f(a[i+1]/1000)}${i>=2?' ± '+f(a[i+3]/1000):''}</td><td style="width:33%"><div class="line" style="margin:0"><div style="width:${100*a[i+1]/a[1]}%"></div></div></td></tr>`).join('')
+put('diff','LC’nin hatası '+names[j]+' yöntemine göre '+f((t-a[4])/10,1)+' cm (%'+f(100*(t-a[4])/t,1)+') daha düşük.')}
+$('seq').onchange=$('compare').onchange=report;report()
+let scores=new Map()
+;[['Ağ hangi değeri üretir?',['Kovaryans ölçeği','Konum'],0,'Konumu filtre günceller.'],['η = 0,4 iken c kaçtır?',['0,4','1'],1,'Geri besleme ölçeği azaltamaz.'],['αᴸ = 3 ve η = 16 iken son ölçek kaçtır?',['12','10'],1,'c = 4 olur. 12 üst sınırda kesilir.'],['%93,8 hangi büyüklüğe ait?',['NIS kapsamı','Yön doğruluğu'],0,'Ki-kare aralığı yenilik istatistiğine uygulanır.']].forEach(([q,opts,right,why],i)=>{
+let el=document.createElement('div');el.innerHTML='<p>'+q+'</p>'+opts.map(t=>'<button>'+t+'</button> ').join('')+'<p aria-live="polite"></p>';$('questions').append(el);let btns=el.querySelectorAll('button');btns.forEach((b,j)=>b.onclick=()=>{btns.forEach(t=>t.setAttribute('aria-pressed',t===b));scores.set(i,+(right===j));el.lastChild.textContent=(right===j?'Doğru. ':'Tekrar düşün. ')+why;put('score',[...scores.values()].reduce((a,b)=>a+b,0)+' / 4 doğru')})})
+</script></body></html>
